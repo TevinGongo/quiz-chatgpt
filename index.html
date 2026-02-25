@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz ChatGPT pour Entrepreneurs — Mesurez votre productivité</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080c18;
+      --bg2: #0e1428;
+      --bg3: #141c38;
+      --border: rgba(255,255,255,0.07);
+      --border-hover: rgba(245,158,11,0.4);
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --gold-dim: rgba(245,158,11,0.15);
+      --blue: #60a5fa;
+      --blue-dim: rgba(96,165,250,0.12);
+      --text: #e8edf5;
+      --text-muted: #8892a4;
+      --text-dim: #5a6478;
+      --correct: #34d399;
+      --correct-dim: rgba(52,211,153,0.12);
+      --wrong: #f87171;
+      --wrong-dim: rgba(248,113,113,0.12);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(96,165,250,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(245,158,11,0.05) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── SCREENS ── */
+    .screen {
+      position: relative;
+      z-index: 1;
+      display: none;
+      min-height: 100vh;
+      padding: 40px 20px;
+      animation: fadeUp 0.5s ease both;
+    }
+    .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 48px;
+      max-width: 680px;
+      width: 100%;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--blue));
+    }
+
+    /* ── TYPOGRAPHY ── */
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(20px, 3.5vw, 28px);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .gold { color: var(--gold); }
+    .muted { color: var(--text-muted); }
+    p { color: var(--text-muted); line-height: 1.7; }
+
+    /* ── BADGE ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-dim);
+      border: 1px solid rgba(245,158,11,0.25);
+      border-radius: 100px;
+      padding: 6px 14px;
+      margin-bottom: 20px;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 14px 28px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: #0a0e1a;
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(245,158,11,0.3); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--border-hover); color: var(--text); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+    .btn-full { width: 100%; }
+
+    /* ── INPUT ── */
+    .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .field label { font-size: 13px; font-weight: 500; color: var(--text-muted); letter-spacing: 0.04em; }
+    .field input {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      padding: 13px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    .field input:focus { border-color: var(--gold); }
+    .field input::placeholder { color: var(--text-dim); }
+    .field input.error { border-color: var(--wrong); }
+
+    /* ── PROGRESS ── */
+    #progress-bar-wrap {
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: 20px;
+    }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .progress-label { color: var(--text-muted); }
+    .progress-count { color: var(--gold); font-weight: 600; font-family: 'Syne', sans-serif; }
+    .progress-track {
+      height: 4px;
+      background: var(--bg3);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--blue));
+      border-radius: 100px;
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ── QUESTION ── */
+    .question-text {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(16px, 2.5vw, 20px);
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+      margin-bottom: 28px;
+    }
+
+    .hint-multi {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--blue);
+      background: var(--blue-dim);
+      border: 1px solid rgba(96,165,250,0.2);
+      border-radius: 6px;
+      padding: 5px 10px;
+      margin-bottom: 20px;
+    }
+
+    .hint-reveal {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--gold);
+      background: var(--gold-dim);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 6px;
+      padding: 5px 10px;
+      margin-bottom: 20px;
+    }
+
+    /* ── OPTIONS ── */
+    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+
+    .option {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 18px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+    .option:hover:not(.disabled) {
+      border-color: var(--border-hover);
+      background: rgba(245,158,11,0.05);
+    }
+    .option.selected {
+      border-color: rgba(245,158,11,0.5);
+      background: var(--gold-dim);
+    }
+    .option.correct {
+      border-color: var(--correct);
+      background: var(--correct-dim);
+    }
+    .option.wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-dim);
+    }
+    .option.disabled { cursor: default; }
+
+    .option-indicator {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      transition: all 0.18s ease;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .option.multi .option-indicator { border-radius: 5px; }
+    .option.selected .option-indicator {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0a0e1a;
+    }
+    .option.correct .option-indicator {
+      background: var(--correct);
+      border-color: var(--correct);
+      color: #0a0e1a;
+    }
+    .option.wrong .option-indicator {
+      background: var(--wrong);
+      border-color: var(--wrong);
+      color: white;
+    }
+
+    .option-label { font-size: 14px; line-height: 1.5; color: var(--text); flex: 1; }
+    .option.selected .option-label { color: var(--text); }
+
+    /* ── FEEDBACK ── */
+    .feedback {
+      display: none;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      border-left: 3px solid;
+    }
+    .feedback.show { display: block; }
+    .feedback.correct-fb { background: var(--correct-dim); border-color: var(--correct); color: #6ee7b7; }
+    .feedback.wrong-fb { background: var(--wrong-dim); border-color: var(--wrong); color: #fca5a5; }
+
+    /* ── NAV ── */
+    .question-nav {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* ── RESULTS ── */
+    .result-score-ring {
+      width: 130px;
+      height: 130px;
+      margin: 0 auto 28px;
+      position: relative;
+    }
+    .result-score-ring svg { transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: var(--bg3); stroke-width: 10; }
+    .ring-fill {
+      fill: none;
+      stroke: url(#ringGrad);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 345;
+      stroke-dashoffset: 345;
+      transition: stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1);
+    }
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+    }
+    .ring-pts { font-size: 28px; font-weight: 800; color: var(--text); line-height: 1; }
+    .ring-total { font-size: 13px; color: var(--text-muted); }
+
+    .result-level {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .level-badge {
+      display: inline-block;
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 100px;
+      margin-bottom: 10px;
+    }
+    .level-1 .level-badge { background: rgba(96,165,250,0.15); color: var(--blue); border: 1px solid rgba(96,165,250,0.3); }
+    .level-2 .level-badge { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(245,158,11,0.3); }
+    .level-3 .level-badge { background: var(--correct-dim); color: var(--correct); border: 1px solid rgba(52,211,153,0.3); }
+
+    .result-message {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 24px;
+      margin: 24px 0;
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--text-muted);
+      text-align: left;
+    }
+    .result-message p + p { margin-top: 14px; }
+    .result-message strong { color: var(--text); font-weight: 500; }
+
+    .result-cta {
+      text-align: center;
+      padding-top: 8px;
+    }
+    .cta-sub { font-size: 13px; color: var(--text-dim); margin-top: 10px; }
+
+    /* ── STATS ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat-box {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-label { font-size: 12px; color: var(--text-muted); }
+
+    /* ── DIVIDER ── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+    /* ── WELCOME EXTRAS ── */
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 24px 0;
+    }
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .feature-icon { color: var(--gold); flex-shrink: 0; margin-top: 2px; font-size: 16px; }
+
+    .privacy-note {
+      font-size: 12px;
+      color: var(--text-dim);
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .card { padding: 28px 20px; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ── ANIMATIONS ── */
+    .slide-in {
+      animation: slideIn 0.35s ease both;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Error message */
+    .error-msg {
+      font-size: 13px;
+      color: var(--wrong);
+      margin-top: 4px;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+
+    /* Loader */
+    .loader {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    .loader.show { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1 — WELCOME
+══════════════════════════════════════════ -->
+<div id="screen-welcome" class="screen active">
+  <div class="card">
+    <div class="badge">✦ Quiz ChatGPT pour Entrepreneurs</div>
+    <h1>ChatGPT : mesurez votre <span class="gold">productivité</span> en 5 minutes chrono</h1>
+    <p style="margin-top:16px;">Vous utilisez ChatGPT au quotidien. Mais l'exploitez-vous à 10% ou à 80% de son potentiel ? Ce quiz de 15 questions va vous le dire — sans filtre.</p>
+
+    <div class="feature-list">
+      <div class="feature-item"><span class="feature-icon">◆</span><span>15 questions ancrées dans des situations business réelles</span></div>
+      <div class="feature-item"><span class="feature-icon">◆</span><span>Un diagnostic honnête de votre niveau actuel</span></div>
+      <div class="feature-item"><span class="feature-icon">◆</span><span>Des résultats immédiats + un plan d'action personnalisé</span></div>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="field">
+      <label for="input-prenom">Nom Complet</label>
+      <input type="text" id="input-prenom" placeholder="Votre nom complet" autocomplete="name" />
+      <span class="error-msg" id="err-prenom">Merci d'indiquer votre nom complet.</span>
+    </div>
+    <div class="field">
+      <label for="input-email">Email préféré</label>
+      <input type="email" id="input-email" placeholder="vous@votreentreprise.com" autocomplete="email" />
+      <span class="error-msg" id="err-email">Merci d'indiquer une adresse email valide.</span>
+    </div>
+
+    <button class="btn btn-primary btn-full" onclick="startQuiz()">
+      <span id="btn-start-label">Commencer le quiz →</span>
+      <span class="loader" id="loader-start"></span>
+    </button>
+
+    <p class="privacy-note">🔒 Vos données sont confidentielles. Aucun spam, uniquement votre résultat.</p>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2 — QUIZ
+══════════════════════════════════════════ -->
+<div id="screen-quiz" class="screen" style="gap:0; flex-direction:column;">
+  <div id="progress-bar-wrap">
+    <div class="progress-info">
+      <span class="progress-label">Question <span id="q-current">1</span> sur 15</span>
+      <span class="progress-count" id="q-score-live">0 pt</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="card slide-in" id="question-card">
+    <div id="question-type-hint"></div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options" id="options-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+    <div class="question-nav">
+      <button class="btn btn-primary" id="btn-validate" onclick="validateAnswer()" disabled>Valider</button>
+      <button class="btn btn-secondary" id="btn-next" onclick="nextQuestion()" style="display:none;">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3 — RESULTS
+══════════════════════════════════════════ -->
+<div id="screen-results" class="screen">
+  <div class="card">
+
+    <div style="text-align:center; margin-bottom:8px;">
+      <div class="badge">✦ Votre diagnostic</div>
+    </div>
+
+    <!-- Score ring -->
+    <div class="result-score-ring">
+      <svg width="130" height="130" viewBox="0 0 130 130">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#f59e0b"/>
+            <stop offset="100%" style="stop-color:#60a5fa"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="65" cy="65" r="55"/>
+        <circle class="ring-fill" id="ring-fill" cx="65" cy="65" r="55"/>
+      </svg>
+      <div class="ring-label">
+        <span class="ring-pts" id="res-pts">0</span>
+        <span class="ring-total">/ 17 pts</span>
+      </div>
+    </div>
+
+    <!-- Level -->
+    <div class="result-level" id="res-level">
+      <div class="level-badge" id="res-badge"></div>
+      <h2 id="res-title"></h2>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num" id="res-correct">0</div>
+        <div class="stat-label">Bonnes réponses</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="res-pct">0%</div>
+        <div class="stat-label">Score global</div>
+      </div>
+    </div>
+
+    <!-- Message -->
+    <div class="result-message" id="res-message"></div>
+
+    <!-- CTA -->
+    <div class="result-cta">
+      <a href="https://VOTRE-LIEN-CTA.com" target="_blank" class="btn btn-primary btn-full" id="res-cta-btn">
+        Découvrir la prochaine étape →
+      </a>
+      <p class="cta-sub" id="res-cta-sub"></p>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Q7 auto-reveal info -->
+    <div id="res-q7-info" style="font-size:13px; color:var(--text-muted); text-align:center;"></div>
+
+  </div>
+</div>
+
+
+<script>
+// ══════════════════════════════════════════
+// CONFIGURATION — MODIFIEZ CES VALEURS
+// ══════════════════════════════════════════
+const CONFIG = {
+  // Collez ici l'URL de votre Google Apps Script après déploiement
+  scriptUrl: 'https://script.google.com/macros/s/AKfycbwDfFmEluMF7qgZLDSWC-QPBglIOXfyo1zLTkqfnxtKbYQspLljcW1H-qr-CKQb2OZ-cQ/exec',
+  // Lien CTA par niveau (adaptez selon vos pages)
+  ctaLinks: {
+    1: 'https://VOTRE-LIEN-EVEILLE.com',
+    2: 'https://VOTRE-LIEN-BATISSEUR.com',
+    3: 'https://VOTRE-LIEN-STRATEGE.com',
+  }
+};
+
+// ══════════════════════════════════════════
+// QUESTIONS
+// ══════════════════════════════════════════
+const questions = [
+  {
+    id: 1, type: 'single', points: 1,
+    q: "Vous devez rédiger une proposition commerciale complexe, avec des allers-retours progressifs. Quel mode de ChatGPT est le plus adapté ?",
+    opts: [
+      "Agent mode — il structure et rédige automatiquement tout le document",
+      "Canvas — il permet de co-rédiger et d'éditer directement dans une interface collaborative",
+      "Deep Research — il recherche des exemples de propositions sur internet",
+      "Le mode standard suffit amplement pour cette tâche"
+    ],
+    correct: 1
+  },
+  {
+    id: 2, type: 'single', points: 1,
+    q: "ChatGPT vous fournit régulièrement des informations que vous ne pouvez pas vérifier. Quelle est la stratégie la plus efficace pour réduire les hallucinations dans vos résultats ?",
+    opts: [
+      "Utiliser uniquement Deep Research qui garantit des réponses vérifiées",
+      "Décomposer vos demandes en étapes précises, fournir vos propres sources en contexte, et demander à ChatGPT de citer ses références",
+      "Reformuler votre prompt jusqu'à obtenir une réponse cohérente",
+      "Activer la mémoire persistante qui améliore la précision des réponses"
+    ],
+    correct: 1
+  },
+  {
+    id: 3, type: 'single', points: 1,
+    q: "Vous trouvez un Custom GPT public qui correspond parfaitement à vos besoins. Comment pouvez-vous l'adapter à votre propre usage professionnel ?",
+    opts: [
+      "Cliquer sur « Dupliquer » dans la bibliothèque de GPTs",
+      "Il est impossible de copier un GPT — chaque assistant doit être créé from scratch",
+      "Créer votre propre Custom GPT en vous inspirant de ses instructions, en recréant une configuration similaire et en y ajoutant vos propres données",
+      "Contacter le créateur du GPT pour lui demander d'exporter sa configuration"
+    ],
+    correct: 2
+  },
+  {
+    id: 4, type: 'single', points: 1,
+    q: "ChatGPT dispose d'une fonctionnalité « Schedules ». Qu'est-ce que cela permet concrètement pour un chef d'entreprise ?",
+    opts: [
+      "Programmer l'envoi automatique de rapports générés par ChatGPT vers votre email à heure fixe",
+      "Planifier des tâches récurrentes que ChatGPT exécutera automatiquement à intervalles définis, sans que vous ayez à relancer la conversation",
+      "Synchroniser ChatGPT avec votre calendrier Google pour qu'il vous rappelle vos réunions",
+      "Définir des plages horaires pendant lesquelles ChatGPT est autorisé à accéder à internet"
+    ],
+    correct: 1
+  },
+  {
+    id: 5, type: 'single', points: 1,
+    q: "Vous utilisez ChatGPT pour analyser des données clients confidentielles (noms, emails, chiffres d'affaires). Que devez-vous faire pour rester en conformité avec le RGPD ?",
+    opts: [
+      "Rien de spécial — OpenAI est certifié ISO 27001, vos données sont donc automatiquement protégées",
+      "Désactiver l'entraînement du modèle dans les paramètres et ne jamais envoyer de données directement identifiables sans les pseudonymiser au préalable",
+      "Activer le mode « Conversation temporaire » qui garantit qu'aucune donnée n'est conservée par OpenAI",
+      "Souscrire à ChatGPT Enterprise, le seul plan juridiquement conforme au RGPD pour les données clients"
+    ],
+    correct: 1
+  },
+  {
+    id: 6, type: 'single', points: 1,
+    q: "Un concurrent vient de lancer une nouvelle offre. Vous voulez comprendre son positionnement, ses prix et sa stratégie de communication. Quel mode de ChatGPT utilisez-vous ?",
+    opts: [
+      "Agent mode — il va automatiquement scraper le site du concurrent",
+      "Canvas — pour organiser visuellement vos notes de veille",
+      "Deep Research — il analyse des sources multiples et produit un rapport structuré",
+      "Le mode standard avec recherche web activée fait exactement la même chose"
+    ],
+    correct: 2
+  },
+  {
+    id: 7, type: 'single', points: 0, autoReveal: true,
+    q: "En ce moment, combien d'outils IA avez-vous réellement mis en place dans votre activité (Custom GPTs, automatisations Make/Zapier, agents...) ?",
+    opts: [
+      "Plus de 5 — l'IA est déjà intégrée dans mes processus clés",
+      "2 à 5 — j'expérimente mais ce n'est pas encore systématique",
+      "1 — j'ai essayé quelque chose mais je ne l'utilise pas régulièrement",
+      "Aucun — j'utilise ChatGPT mais sans structure ni automatisation définie"
+    ],
+    correct: null
+  },
+  {
+    id: 8, type: 'single', points: 1,
+    q: "Vous souhaitez connecter Make à ChatGPT pour automatiser l'envoi de résumés de vos emails chaque matin. Quel élément est indispensable pour établir cette connexion ?",
+    opts: [
+      "Un abonnement ChatGPT Enterprise obligatoire",
+      "Une clé API OpenAI générée depuis votre compte sur platform.openai.com",
+      "L'activation du mode Agent dans ChatGPT",
+      "Un Custom GPT préalablement configuré et publié"
+    ],
+    correct: 1
+  },
+  {
+    id: 9, type: 'multi', points: 2,
+    q: "Quelles fonctionnalités sont incluses dans l'abonnement ChatGPT Plus ? (Cochez toutes les bonnes réponses)",
+    opts: [
+      "Accès aux modèles GPT-4o et o3",
+      "Création de Custom GPTs personnalisés",
+      "Génération d'images avec DALL·E",
+      "Analyse de fichiers et de données",
+      "Mémoire persistante entre les conversations"
+    ],
+    correct: [0, 1, 2, 3, 4]
+  },
+  {
+    id: 10, type: 'multi', points: 2,
+    q: "Quels éléments doit contenir un prompt efficace pour obtenir un résultat professionnel de ChatGPT ? (Cochez toutes les bonnes réponses)",
+    opts: [
+      "Un rôle donné à ChatGPT (ex. : « Tu es un expert en stratégie commerciale »)",
+      "Le contexte précis de votre demande",
+      "Le format souhaité pour la réponse (liste, email, plan, tableau...)",
+      "L'objectif final que vous cherchez à atteindre"
+    ],
+    correct: [0, 1, 2, 3]
+  },
+  {
+    id: 11, type: 'multi', points: 2,
+    q: "Quelles affirmations sur les agents IA sont vraies AUJOURD'HUI ? (Cochez toutes les bonnes réponses)",
+    opts: [
+      "Les agents IA peuvent automatiser certaines tâches répétitives bien définies",
+      "Ils nécessitent une configuration sérieuse et une supervision humaine régulière",
+      "Ils peuvent faire des erreurs et doivent être contrôlés",
+      "Un agent IA peut remplacer complètement un employé sans aucune supervision"
+    ],
+    correct: [0, 1, 2]
+  },
+  {
+    id: 12, type: 'single', points: 1,
+    q: "Quels types de fichiers pouvez-vous intégrer dans la base de connaissances d'un Custom GPT ?",
+    opts: [
+      "Uniquement des fichiers PDF",
+      "PDF, Word, Excel, TXT, images et fichiers audio",
+      "PDF, Word, TXT, CSV et fichiers PowerPoint — mais pas les fichiers audio ni vidéo",
+      "N'importe quel format, ChatGPT convertit tout automatiquement"
+    ],
+    correct: 2
+  },
+  {
+    id: 13, type: 'single', points: 1,
+    q: "Vous entendez parler de « RAG » dans le contexte des agents IA. À quoi cela correspond-il concrètement pour votre business ?",
+    opts: [
+      "Un outil de reporting automatique qui génère des analyses à partir de vos données",
+      "Une technique qui permet à une IA de consulter vos propres documents pour répondre — plutôt que de se baser uniquement sur sa formation initiale",
+      "Un système de notation qui évalue la qualité de vos prompts",
+      "Le nom donné aux Custom GPTs connectés à des outils externes via API"
+    ],
+    correct: 1
+  },
+  {
+    id: 14, type: 'single', points: 1,
+    q: "Vous entendez parler d'un nouvel outil IA qui « automatise toute votre prospection » pour 97€/mois. Quelle est la réaction la plus stratégique ?",
+    opts: [
+      "L'acheter immédiatement — l'automatisation est l'avenir et il faut prendre de l'avance",
+      "Demander à ChatGPT de comparer cet outil avec ses concurrents avant de décider",
+      "Vérifier d'abord si vous maîtrisez les fondamentaux de ChatGPT avant d'investir dans des couches supplémentaires — et exiger une démo avant tout engagement",
+      "Ignorer — les outils IA ne tiennent jamais leurs promesses"
+    ],
+    correct: 2
+  },
+  {
+    id: 15, type: 'single', points: 1,
+    q: "Votre Custom GPT commence à « oublier » des informations importantes malgré vos instructions. Quelle est la cause la plus probable et la bonne solution ?",
+    opts: [
+      "ChatGPT a un bug — il faut recréer le GPT from scratch",
+      "La fenêtre de contexte est saturée — il faut restructurer vos informations en documents séparés, clairs et bien organisés",
+      "La mémoire persistante n'est pas disponible dans les Custom GPTs",
+      "Il faut passer à un abonnement supérieur pour accéder à plus de mémoire"
+    ],
+    correct: 1
+  }
+];
+
+// ══════════════════════════════════════════
+// LEVELS & MESSAGES
+// ══════════════════════════════════════════
+const levels = [
+  {
+    min: 0, max: 6,
+    num: 1,
+    badge: "L'Éveillé",
+    title: "Vous êtes à l'aube de quelque chose.",
+    ctaSub: "Découvrez comment structurer votre apprentissage étape par étape",
+    ctaLabel: "Découvrir le chemin structuré →",
+    message: `<p><strong>Vous venez de faire quelque chose que peu de gens font.</strong></p>
+<p>Pas le quiz. Ça, c'était facile. Ce que vous venez de faire, c'est regarder la réalité en face — sans filtre, sans vous raconter d'histoire. Et ça, c'est exactement le point de départ de ceux qui réussissent vraiment avec l'IA.</p>
+<p>Vos résultats montrent que vous êtes au début d'une courbe d'apprentissage. Ce n'est pas un problème. C'est une information. Une information précieuse, parce qu'elle vous dit exactement où concentrer votre énergie pour obtenir des résultats concrets le plus vite possible.</p>
+<p>La vérité sur ChatGPT, c'est qu'il ne demande pas des années de formation. Il demande de la méthode, de la clarté, et quelques semaines de pratique guidée. Les chefs d'entreprise qui l'utilisent vraiment — pas pour rédiger des emails à la va-vite, mais pour faire avancer leur business — ont tous commencé exactement là où vous êtes aujourd'hui.</p>
+<p>La différence entre eux et ceux qui "testent l'IA depuis 2 ans sans résultats" ? Ils ont arrêté d'explorer au hasard. Ils ont suivi un chemin structuré. <strong>Ce chemin existe. Et il commence maintenant.</strong></p>`
+  },
+  {
+    min: 7, max: 11,
+    num: 2,
+    badge: "Le Bâtisseur",
+    title: "Vous utilisez ChatGPT. Vraiment.",
+    ctaSub: "Voyez ce que les utilisateurs au niveau supérieur font différemment",
+    ctaLabel: "Passer au niveau supérieur →",
+    message: `<p><strong>Pas comme un gadget. Pas une fois par semaine pour voir.</strong> Vous y avez intégré des réflexes, des habitudes. C'est réel, et ça mérite d'être reconnu.</p>
+<p>Mais vos résultats révèlent quelque chose d'important : entre ce que vous utilisez et ce que ChatGPT peut réellement faire pour votre business, il existe un écart. Pas un écart décourageant — un écart <strong>rentable</strong>. Parce que tout ce que vous n'avez pas encore exploité, c'est du temps récupéré, des décisions mieux prises, des revenus que vous laissez actuellement sur la table sans le savoir.</p>
+<p>Les fonctionnalités que vous n'avez pas encore intégrées — les agents, les automatisations, les Custom GPTs configurés avec précision, les connexions API — ne sont pas réservées aux développeurs ou aux geeks. Elles sont conçues exactement pour des profils comme le vôtre : des entrepreneurs qui savent ce qu'ils veulent, et qui ont besoin d'outils à la hauteur de leur ambition.</p>
+<p>Vous avez construit des fondations solides. Ce qui vous sépare du niveau supérieur, ce n'est pas du talent supplémentaire. C'est une structure, et quelques semaines d'apprentissage ciblé. <strong>Le moment le plus stratégique pour franchir ce cap, c'est maintenant.</strong></p>`
+  },
+  {
+    min: 12, max: 17,
+    num: 3,
+    badge: "Le Stratège en devenir",
+    title: "Vous faites partie d'une minorité.",
+    ctaSub: "Voyez ce que les Stratèges construisent concrètement",
+    ctaLabel: "Voir ce que les Stratèges construisent →",
+    message: `<p><strong>Moins de 10% des utilisateurs de ChatGPT atteignent ce niveau de compréhension.</strong> Ce n'est pas de la flatterie — c'est ce que les données montrent, et votre score le confirme.</p>
+<p>Vous avez compris des choses que la plupart des gens n'apprendront jamais : que ChatGPT n'est pas un moteur de recherche amélioré, que le prompting est une discipline, que les agents et les automatisations ne sont pas de la science-fiction mais des leviers opérationnels concrets.</p>
+<p>Alors voici la vraie question — celle que posent les gens à votre niveau : <strong>est-ce que votre maîtrise de ChatGPT se reflète réellement dans vos résultats business ?</strong></p>
+<p>Parce qu'il y a une différence entre <em>comprendre</em> l'IA et l'avoir intégrée comme un véritable avantage compétitif. Entre savoir ce qu'est un RAG et avoir un système RAG qui travaille pour vous pendant que vous dormez. Entre connaître Make et avoir des automatisations qui éliminent les tâches chronophages de votre semaine.</p>
+<p>Ce qui vous sépare de ce niveau, ce n'est plus la connaissance. C'est l'exécution. <strong>Vous avez la base. Il reste à construire la machine.</strong></p>`
+  }
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let state = {
+  prenom: '',
+  email: '',
+  currentQ: 0,
+  score: 0,
+  correctCount: 0,
+  answers: {},       // { qIndex: selectedIndex or [selectedIndexes] }
+  q7Answer: '',
+  validated: false
+};
+
+// ══════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function isValidEmail(e) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+}
+
+// ══════════════════════════════════════════
+// SCREEN 1 — START
+// ══════════════════════════════════════════
+function startQuiz() {
+  const prenom = document.getElementById('input-prenom').value.trim();
+  const email = document.getElementById('input-email').value.trim();
+  let valid = true;
+
+  document.getElementById('err-prenom').classList.remove('show');
+  document.getElementById('err-email').classList.remove('show');
+  document.getElementById('input-prenom').classList.remove('error');
+  document.getElementById('input-email').classList.remove('error');
+
+  if (!prenom) {
+    document.getElementById('err-prenom').classList.add('show');
+    document.getElementById('input-prenom').classList.add('error');
+    valid = false;
+  }
+  if (!isValidEmail(email)) {
+    document.getElementById('err-email').classList.add('show');
+    document.getElementById('input-email').classList.add('error');
+    valid = false;
+  }
+  if (!valid) return;
+
+  state.prenom = prenom;
+  state.email = email;
+  state.currentQ = 0;
+  state.score = 0;
+  state.correctCount = 0;
+  state.answers = {};
+  state.q7Answer = '';
+
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+// ══════════════════════════════════════════
+// SCREEN 2 — RENDER QUESTION
+// ══════════════════════════════════════════
+function renderQuestion() {
+  const q = questions[state.currentQ];
+  state.validated = false;
+
+  // Progress
+  const pct = (state.currentQ / questions.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-current').textContent = state.currentQ + 1;
+  document.getElementById('q-score-live').textContent = state.score + ' pt' + (state.score > 1 ? 's' : '');
+
+  // Type hint
+  const hintEl = document.getElementById('question-type-hint');
+  if (q.autoReveal) {
+    hintEl.innerHTML = '<div class="hint-reveal">✦ Question de bilan — aucune mauvaise réponse</div>';
+  } else if (q.type === 'multi') {
+    hintEl.innerHTML = '<div class="hint-multi">☑ Sélectionnez toutes les bonnes réponses</div>';
+  } else {
+    hintEl.innerHTML = '';
+  }
+
+  // Question text
+  document.getElementById('question-text').textContent = q.q;
+
+  // Options
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (q.type === 'multi' ? ' multi' : '');
+    div.dataset.index = i;
+    div.onclick = () => selectOption(i);
+
+    const indicator = document.createElement('div');
+    indicator.className = 'option-indicator';
+    indicator.id = 'ind-' + i;
+
+    const label = document.createElement('div');
+    label.className = 'option-label';
+    label.textContent = opt;
+
+    div.appendChild(indicator);
+    div.appendChild(label);
+    container.appendChild(div);
+  });
+
+  // Feedback
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+
+  // Buttons
+  document.getElementById('btn-validate').disabled = true;
+  document.getElementById('btn-validate').style.display = 'inline-flex';
+  document.getElementById('btn-next').style.display = 'none';
+
+  // Animate card
+  const card = document.getElementById('question-card');
+  card.classList.remove('slide-in');
+  void card.offsetWidth;
+  card.classList.add('slide-in');
+
+  // Reset multi selection tracking
+  window._multiSelected = [];
+  window._singleSelected = null;
+}
+
+function selectOption(idx) {
+  if (state.validated) return;
+  const q = questions[state.currentQ];
+  const options = document.querySelectorAll('.option');
+
+  if (q.type === 'single' || q.autoReveal) {
+    options.forEach(o => o.classList.remove('selected'));
+    document.getElementById('ind-' + idx).textContent = '✓';
+    options[idx].classList.add('selected');
+    // reset other indicators
+    q.opts.forEach((_, i) => {
+      if (i !== idx) document.getElementById('ind-' + i).textContent = '';
+    });
+    window._singleSelected = idx;
+    document.getElementById('btn-validate').disabled = false;
+
+  } else if (q.type === 'multi') {
+    const sel = window._multiSelected || [];
+    const pos = sel.indexOf(idx);
+    if (pos === -1) {
+      sel.push(idx);
+      options[idx].classList.add('selected');
+      document.getElementById('ind-' + idx).textContent = '✓';
+    } else {
+      sel.splice(pos, 1);
+      options[idx].classList.remove('selected');
+      document.getElementById('ind-' + idx).textContent = '';
+    }
+    window._multiSelected = sel;
+    document.getElementById('btn-validate').disabled = sel.length === 0;
+  }
+}
+
+function validateAnswer() {
+  const q = questions[state.currentQ];
+  state.validated = true;
+  const options = document.querySelectorAll('.option');
+  const fb = document.getElementById('feedback-box');
+  options.forEach(o => o.classList.add('disabled'));
+
+  if (q.autoReveal) {
+    // Q7 — no scoring, just record
+    state.q7Answer = q.opts[window._singleSelected];
+    fb.className = 'feedback correct-fb show';
+    fb.textContent = '✦ Réponse enregistrée. Cette question vous est posée à titre de bilan — elle ne compte pas dans votre score.';
+
+  } else if (q.type === 'single') {
+    const sel = window._singleSelected;
+    state.answers[state.currentQ] = sel;
+    if (sel === q.correct) {
+      state.score += q.points;
+      state.correctCount++;
+      options[sel].classList.remove('selected');
+      options[sel].classList.add('correct');
+      document.getElementById('ind-' + sel).textContent = '✓';
+      fb.className = 'feedback correct-fb show';
+      fb.textContent = '✓ Bonne réponse.';
+    } else {
+      options[sel].classList.remove('selected');
+      options[sel].classList.add('wrong');
+      options[q.correct].classList.add('correct');
+      document.getElementById('ind-' + sel).textContent = '✗';
+      document.getElementById('ind-' + q.correct).textContent = '✓';
+      fb.className = 'feedback wrong-fb show';
+      fb.textContent = '✗ Ce n\'est pas la bonne réponse. La réponse correcte est mise en évidence.';
+    }
+
+  } else if (q.type === 'multi') {
+    const sel = [...(window._multiSelected || [])].sort();
+    const correct = [...q.correct].sort();
+    state.answers[state.currentQ] = sel;
+    const isCorrect = JSON.stringify(sel) === JSON.stringify(correct);
+
+    if (isCorrect) {
+      state.score += q.points;
+      state.correctCount++;
+      sel.forEach(i => {
+        options[i].classList.remove('selected');
+        options[i].classList.add('correct');
+        document.getElementById('ind-' + i).textContent = '✓';
+      });
+      fb.className = 'feedback correct-fb show';
+      fb.textContent = '✓ Parfait — toutes les bonnes réponses cochées.';
+    } else {
+      // Show what was wrong
+      q.opts.forEach((_, i) => {
+        const isInCorrect = correct.includes(i);
+        const isInSel = sel.includes(i);
+        if (isInSel && isInCorrect) {
+          options[i].classList.remove('selected');
+          options[i].classList.add('correct');
+          document.getElementById('ind-' + i).textContent = '✓';
+        } else if (isInSel && !isInCorrect) {
+          options[i].classList.remove('selected');
+          options[i].classList.add('wrong');
+          document.getElementById('ind-' + i).textContent = '✗';
+        } else if (!isInSel && isInCorrect) {
+          options[i].classList.add('correct');
+          document.getElementById('ind-' + i).textContent = '✓';
+        }
+      });
+      fb.className = 'feedback wrong-fb show';
+      fb.textContent = '✗ Pas tout à fait. Les bonnes réponses sont mises en évidence.';
+    }
+  }
+
+  // Update score display
+  document.getElementById('q-score-live').textContent = state.score + ' pt' + (state.score > 1 ? 's' : '');
+
+  // Show next button
+  document.getElementById('btn-validate').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'inline-flex';
+  document.getElementById('btn-next').textContent =
+    state.currentQ < questions.length - 1 ? 'Suivant →' : 'Voir mes résultats →';
+}
+
+function nextQuestion() {
+  if (state.currentQ < questions.length - 1) {
+    state.currentQ++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+// ══════════════════════════════════════════
+// SCREEN 3 — RESULTS
+// ══════════════════════════════════════════
+function showResults() {
+  showScreen('screen-results');
+
+  const score = state.score;
+  const maxScore = 17;
+  const pct = Math.round((score / maxScore) * 100);
+
+  // Find level
+  const level = levels.find(l => score >= l.min && score <= l.max) || levels[0];
+
+  // Score ring animation
+  const circumference = 2 * Math.PI * 55; // 345.4
+  const offset = circumference - (score / maxScore) * circumference;
+  setTimeout(() => {
+    document.getElementById('ring-fill').style.strokeDashoffset = offset;
+  }, 100);
+
+  // Populate
+  document.getElementById('res-pts').textContent = score;
+  document.getElementById('res-correct').textContent = state.correctCount;
+  document.getElementById('res-pct').textContent = pct + '%';
+
+  // Level display
+  const levelDiv = document.getElementById('res-level');
+  levelDiv.className = 'result-level level-' + level.num;
+  document.getElementById('res-badge').textContent = level.badge;
+  document.getElementById('res-title').textContent = level.title;
+
+  // Message
+  document.getElementById('res-message').innerHTML = level.message;
+
+  // CTA
+  const ctaBtn = document.getElementById('res-cta-btn');
+  ctaBtn.textContent = level.ctaLabel;
+  ctaBtn.href = CONFIG.ctaLinks[level.num] || '#';
+  document.getElementById('res-cta-sub').textContent = level.ctaSub;
+
+  // Q7 info
+  const q7El = document.getElementById('res-q7-info');
+  if (state.q7Answer) {
+    q7El.textContent = `📊 Vous avez répondu : "${state.q7Answer}"`;
+  }
+
+  // Send data
+  sendToSheets({
+    timestamp: new Date().toISOString(),
+    prenom: state.prenom,
+    email: state.email,
+    score: score,
+    scoreMax: maxScore,
+    pourcentage: pct,
+    niveau: level.badge,
+    correctes: state.correctCount,
+    q7: state.q7Answer
+  });
+}
+
+// ══════════════════════════════════════════
+// GOOGLE SHEETS — SEND DATA
+// ══════════════════════════════════════════
+function sendToSheets(data) {
+  if (!CONFIG.scriptUrl || CONFIG.scriptUrl === 'VOTRE_URL_GOOGLE_APPS_SCRIPT_ICI') {
+    console.warn('⚠️ scriptUrl non configuré. Données non envoyées.');
+    return;
+  }
+  fetch(CONFIG.scriptUrl, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  }).catch(err => console.error('Erreur envoi Sheets:', err));
+}
+</script>
+
+<!-- ══════════════════════════════════════════
+     GOOGLE APPS SCRIPT À DÉPLOYER
+     (Instructions ci-dessous)
+══════════════════════════════════════════
+
+ÉTAPE 1 — Créez un Google Sheet avec ces colonnes en ligne 1 :
+Horodatage | Prénom | Email | Score | Score Max | % | Niveau | Bonnes réponses | Q7 (Usage réel)
+
+ÉTAPE 2 — Dans le Sheet : Extensions > Apps Script
+Collez ce code :
+
+function doPost(e) {
+  try {
+    const data = JSON.parse(e.postData.contents);
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    sheet.appendRow([
+      data.timestamp,
+      data.prenom,
+      data.email,
+      data.score,
+      data.scoreMax,
+      data.pourcentage + '%',
+      data.niveau,
+      data.correctes,
+      data.q7
+    ]);
+
+    // Email de notification
+    const adminEmail = 'tevingongo@gmail.com'; // ← Changez ici
+    MailApp.sendEmail({
+      to: adminEmail,
+      subject: '🎯 Nouveau résultat quiz — ' + data.prenom,
+      body:
+        'Prénom : ' + data.prenom + '\n' +
+        'Email : ' + data.email + '\n' +
+        'Score : ' + data.score + '/' + data.scoreMax + ' (' + data.pourcentage + '%)\n' +
+        'Niveau : ' + data.niveau + '\n' +
+        'Bonnes réponses : ' + data.correctes + '\n' +
+        'Q7 (Usage réel) : ' + data.q7 + '\n' +
+        'Date : ' + data.timestamp
+    });
+
+    return ContentService
+      .createTextOutput(JSON.stringify({status: 'ok'}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({status: 'error', message: err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+ÉTAPE 3 — Déployez :
+Déployer > Nouveau déploiement > Application web
+- Exécuter en tant que : Moi
+- Personnes autorisées : Tout le monde
+Copiez l'URL et collez-la dans CONFIG.scriptUrl en haut du fichier HTML.
+
+══════════════════════════════════════════ -->
+
+</body>
+</html>
